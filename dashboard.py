@@ -95,7 +95,7 @@ def fetch_weather(cfg: dict) -> dict:
         "latitude": cfg["latitude"],
         "longitude": cfg["longitude"],
         "timezone": cfg["timezone"],
-        "forecast_days": 5,
+        "forecast_days": 7,
         "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,"
                    "weather_code,wind_speed_10m",
         "hourly": "temperature_2m,precipitation_probability,weather_code,is_day",
@@ -600,7 +600,15 @@ def render_landscape(cfg, now, weather, events, tasks, errors) -> Image.Image:
 
 
 def render(cfg: dict, now: datetime, weather: dict | None, events, tasks, errors: dict) -> Image.Image:
-    if cfg.get("orientation", "portrait") == "landscape":
+    orientation = "landscape" if cfg.get("orientation", "portrait") == "landscape" else "portrait"
+    style = cfg.get("style", "classic")
+    if style == "cyber":
+        import cyber  # bố cục C – phong cách tactical cyberpunk
+        im = cyber.render_cyber(cfg, now, weather, events, tasks, errors, orientation)
+    elif style == "cards":
+        import cards  # bố cục C – thẻ ô
+        im = cards.render_cards(cfg, now, weather, events, tasks, errors, orientation)
+    elif orientation == "landscape":
         im = render_landscape(cfg, now, weather, events, tasks, errors)
     else:
         im = render_portrait(cfg, now, weather, events, tasks, errors)
@@ -619,12 +627,12 @@ def demo_data(now: datetime):
     tz = now.tzinfo
     today = now.date()
     base = datetime.combine(today, datetime.min.time(), tz)
-    hours = [base + timedelta(hours=h) for h in range(24 * 5)]
+    hours = [base + timedelta(hours=h) for h in range(24 * 7)]
     codes = [1, 2, 3, 3, 61, 80, 2, 0]
     weather = {
-        "current": {"temperature_2m": 21.4, "relative_humidity_2m": 78,
-                    "apparent_temperature": 22.1, "is_day": 0, "weather_code": 2,
-                    "wind_speed_10m": 9.6},
+        "current": {"temperature_2m": 24.2, "relative_humidity_2m": 92,
+                    "apparent_temperature": 27.6, "is_day": 0, "weather_code": 0,
+                    "wind_speed_10m": 11.0},
         "hourly": {
             "time": [h.strftime("%Y-%m-%dT%H:%M") for h in hours],
             "temperature_2m": [19 + 6 * math.sin((h.hour - 9) / 24 * 6.28)
@@ -634,13 +642,13 @@ def demo_data(now: datetime):
             "is_day": [1 if 6 <= h.hour < 18 else 0 for h in hours],
         },
         "daily": {
-            "time": [(today + timedelta(days=i)).isoformat() for i in range(5)],
-            "weather_code": [3, 61, 80, 1, 0],
-            "temperature_2m_max": [24.2, 22.8, 21.0, 23.5, 25.1],
-            "temperature_2m_min": [17.9, 18.4, 16.2, 15.8, 16.5],
-            "precipitation_probability_max": [20, 75, 60, 10, 0],
+            "time": [(today + timedelta(days=i)).isoformat() for i in range(7)],
+            "weather_code": [0, 2, 61, 80, 3, 1, 0],
+            "temperature_2m_max": [31.2, 30.4, 26.0, 22.1, 21.5, 23.8, 25.1],
+            "temperature_2m_min": [23.1, 22.6, 20.2, 17.4, 16.8, 16.2, 17.5],
+            "precipitation_probability_max": [0, 10, 46, 69, 30, 5, 0],
         },
-        "air": {"us_aqi": 142, "pm2_5": 52.3},
+        "air": {"us_aqi": 112, "pm2_5": 40.1},
     }
 
     def at(dd, h, m=0):
