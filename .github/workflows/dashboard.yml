@@ -2,9 +2,10 @@ name: Kindle dashboard
 
 on:
   schedule:
-    # Giờ UTC. 22:00–16:59 UTC = 5:00–23:59 giờ Việt Nam, 30 phút/lần.
+    # Giờ UTC. 22:00–16:59 UTC = 5:00–23:59 giờ Việt Nam, 30 phút/lần (phút 07 và 37).
+    # Tránh phút 00/30 vì GitHub hay trễ hoặc bỏ lượt chạy vào giờ cao điểm.
     # Ban đêm không chạy → ảnh giữ nguyên, Kindle không phải vẽ lại.
-    - cron: "*/30 22,23,0-16 * * *"
+    - cron: "7,37 22,23,0-16 * * *"
   workflow_dispatch: # cho phép bấm "Run workflow" để chạy tay
 
 permissions:
