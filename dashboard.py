@@ -753,6 +753,11 @@ def main() -> int:
     for o, im in imgs.items():
         im.save(target / f"dash-{o}.png", optimize=True)
         payload[f"image_url_{o}"] = f"{base_url}/{token_path}/dash-{o}.png?v={stamp}"
+    if "landscape" in imgs:
+        # Ảnh màn hình ngủ: KOReader luôn ngủ ở hướng dọc nên xoay sẵn theo phía cổng sạc
+        for side, angle in (("right", -90), ("left", 90)):
+            imgs["landscape"].rotate(angle, expand=True).save(target / f"dash-sleep-{side}.png", optimize=True)
+            payload[f"image_url_sleep_{side}"] = f"{base_url}/{token_path}/dash-sleep-{side}.png?v={stamp}"
     (target / "api" / "display").write_text(json.dumps(payload), encoding="utf-8")
     (out / "index.html").write_text("<!doctype html><title>ok</title>", encoding="utf-8")
     # Mọi lỗi nguồn dữ liệu đều đã hiện trên ảnh; vẫn trả 0 để ảnh mới được đăng.
