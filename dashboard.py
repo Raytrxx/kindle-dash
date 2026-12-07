@@ -706,7 +706,13 @@ def main() -> int:
         except Exception as e:
             errors["calendar"] = errors["tasks"] = f"Apps Script: {type(e).__name__}"
 
-    img = render(cfg, now, weather, events, tasks, errors)
+    orient = cfg.get("orientation", "auto")
+    if orient == "auto":  # vẽ cả 2 hướng, plugin trên Kindle tự chọn theo màn hình
+        imgs = {o: render(dict(cfg, orientation=o, rotate_output=0), now, weather, events, tasks, errors)
+                for o in ("landscape", "portrait")}
+    else:
+        imgs = {orient: render(cfg, now, weather, events, tasks, errors)}
+    img = next(iter(imgs.values()))
 
     # Log chỉ ghi số lượng, không ghi nội dung (log Actions của repo public ai cũng xem được)
     print(f"weather={'ok' if weather else 'lỗi'} events={len(events) if events is not None else 'lỗi'} "
@@ -735,6 +741,10 @@ def main() -> int:
         "filename": f"dash-{stamp}",
         "refresh_rate": cfg["refresh_seconds"],
     }
+    # Plugin bản kindle-dash chọn ảnh theo hướng màn hình hiện tại của KOReader
+    for o, im in imgs.items():
+        im.save(target / f"dash-{o}.png", optimize=True)
+        payload[f"image_url_{o}"] = f"{base_url}/{token_path}/dash-{o}.png?v={stamp}"
     (target / "api" / "display").write_text(json.dumps(payload), encoding="utf-8")
     (out / "index.html").write_text("<!doctype html><title>ok</title>", encoding="utf-8")
     # Mọi lỗi nguồn dữ liệu đều đã hiện trên ảnh; vẫn trả 0 để ảnh mới được đăng.
