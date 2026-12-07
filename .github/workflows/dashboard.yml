@@ -1,0 +1,67 @@
+name: Kindle dashboard
+
+on:
+  schedule:
+    # Giờ UTC. 22:00–16:59 UTC = 5:00–23:59 giờ Việt Nam, 30 phút/lần.
+    # Ban đêm không chạy → ảnh giữ nguyên, Kindle không phải vẽ lại.
+    - cron: "*/30 22,23,0-16 * * *"
+  workflow_dispatch: # cho phép bấm "Run workflow" để chạy tay
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Tải font Be Vietnam Pro (giấy phép OFL)
+        run: |
+          mkdir -p fonts
+          for w in Regular Medium SemiBold Bold; do
+            [ -f "fonts/BeVietnamPro-$w.ttf" ] || curl -fsSL -o "fonts/BeVietnamPro-$w.ttf" \
+              "https://github.com/google/fonts/raw/main/ofl/bevietnampro/BeVietnamPro-$w.ttf"
+          done
+
+      - id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Vẽ dashboard
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          APPS_SCRIPT_KEY: ${{ secrets.APPS_SCRIPT_KEY }}
+          DASH_TOKEN: ${{ secrets.DASH_TOKEN }}
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python dashboard.py --out site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+          retention-days: 1
+
+      - uses: actions/deploy-pages@v5
+
+  # GitHub tự tắt lịch chạy của repo không có hoạt động sau 60 ngày; job này giữ cho nó chạy tiếp.
+  keepalive:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - uses: liskin/gh-workflow-keepalive@v1
