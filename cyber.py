@@ -474,6 +474,9 @@ def status_bar(d, x, y, w, now, tasks, errors):
 # --------------------------------------------------------------------------- bố cục
 
 def render_cyber(cfg, now, weather, events, tasks, errors, orientation):
+    if cfg.get("large_text") and orientation == "landscape":
+        import cyber_xl  # bố cục chữ lớn để đọc từ xa (đặt Kindle trên bàn)
+        return cyber_xl.render(cfg, now, weather, events, tasks, errors)
     portrait = orientation == "portrait"
     W, H = (cfg["screen"][0], cfg["screen"][1]) if portrait else (cfg["screen"][1], cfg["screen"][0])
     im = Image.new("L", (W, H), WHITE)
