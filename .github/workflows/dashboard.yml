@@ -32,13 +32,22 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Tải font Be Vietnam Pro (giấy phép OFL)
+      - uses: actions/cache@v6
+        with:
+          path: fonts
+          key: fonts-v2
+
+      - name: Tải phông chữ (giấy phép OFL)
         run: |
           mkdir -p fonts
+          G=https://github.com/google/fonts/raw/main/ofl
+          get() { [ -f "fonts/$2" ] || curl -fsSL -o "fonts/$2" "$G/$1"; }
           for w in Regular Medium SemiBold Bold; do
-            [ -f "fonts/BeVietnamPro-$w.ttf" ] || curl -fsSL -o "fonts/BeVietnamPro-$w.ttf" \
-              "https://github.com/google/fonts/raw/main/ofl/bevietnampro/BeVietnamPro-$w.ttf"
+            get "bevietnampro/BeVietnamPro-$w.ttf" "BeVietnamPro-$w.ttf"
+            get "chakrapetch/ChakraPetch-$w.ttf" "ChakraPetch-$w.ttf"
           done
+          get "jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf" "JetBrainsMono-VF.ttf"
+          get "notosansjp/NotoSansJP%5Bwght%5D.ttf" "NotoSansJP-VF.ttf"
 
       - id: pages
         uses: actions/configure-pages@v6
