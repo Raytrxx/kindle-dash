@@ -3,13 +3,17 @@
   "latitude": 21.0285,
   "longitude": 105.8542,
   "timezone": "Asia/Ho_Chi_Minh",
-  "screen": [1072, 1448],
+  "screen": [
+    1072,
+    1448
+  ],
   "style": "cyber",
-  "orientation": "auto",
+  "orientation": "landscape",
   "rotate_output": 0,
   "calendar_ids": [],
   "calendar_days": 7,
   "agenda_days": 3,
   "task_lists": [],
-  "refresh_seconds": 1800
+  "refresh_seconds": 1800,
+  "large_text": true
 }
