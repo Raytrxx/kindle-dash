@@ -1,0 +1,13 @@
+{
+  "location_name": "Hà Nội",
+  "latitude": 21.0285,
+  "longitude": 105.8542,
+  "timezone": "Asia/Ho_Chi_Minh",
+  "screen": [1072, 1448],
+  "orientation": "landscape",
+  "rotate_output": 0,
+  "calendar_ids": [],
+  "calendar_days": 3,
+  "task_lists": [],
+  "refresh_seconds": 1800
+}
